@@ -31,8 +31,14 @@ RES = REPO / "results/paper"
 LEVELS = 20
 COL = {"deleted_random": "#009E73", "deleted_stratum": "#D55E00", "not_fiber": "#999999"}
 LAB = {"deleted_random": "missed normal (215)", "deleted_stratum": "protocol-excluded (834)", "not_fiber": "not a fiber (120)"}
-plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42,
-                     "legend.frameon": False, "savefig.bbox": "tight"})
+# greyscale-safe: each truth class also has its own hatch and line style
+HATCH = {"deleted_random": "", "deleted_stratum": "////", "not_fiber": "...."}
+LS = {"deleted_random": "-", "deleted_stratum": "--", "not_fiber": "-."}
+plt.rcParams.update({"font.family": "serif", "font.size": 7, "xtick.labelsize": 6, "ytick.labelsize": 6,
+                     "legend.fontsize": 6, "axes.linewidth": 0.6, "axes.grid": True, "grid.linewidth": 0.3,
+                     "grid.color": "#BBBBBB", "axes.axisbelow": True, "axes.spines.top": False,
+                     "axes.spines.right": False, "pdf.fonttype": 42, "legend.frameon": False, "savefig.bbox": "tight",
+                     "savefig.pad_inches": 0.02, "axes.titlesize": 7, "hatch.linewidth": 0.5})
 
 
 def depth(g: np.ndarray, e: np.ndarray) -> np.ndarray:
@@ -50,12 +56,14 @@ def main() -> None:
     fig, ax = plt.subplots(1, 3, figsize=(8.0, 2.3), gridspec_kw={"width_ratios": [1.25, 1, 1], "wspace": 0.5})
     bins = np.linspace(0, 1, 26)
     for k in ("deleted_random", "deleted_stratum", "not_fiber"):
-        ax[0].hist(C.q[C.truth == k], bins=bins, histtype="step", color=COL[k], lw=1.0, ls=":", density=True)
-        ax[0].hist(C.q2[C.truth == k], bins=bins, histtype="step", color=COL[k], lw=1.4, density=True, label=LAB[k])
+        ax[0].hist(C.q[C.truth == k], bins=bins, histtype="step", color=COL[k], lw=0.7, ls=":", density=True)
+        ax[0].hist(C.q2[C.truth == k], bins=bins, histtype="step", color=COL[k], lw=1.3, ls=LS[k], density=True,
+                   label=LAB[k])
     ax[0].set_xlabel("P(missed normal) per candidate")
     ax[0].set_ylabel("density")
     ax[0].set_title("(a) round 1 (dotted) vs round 2 (solid)", fontsize=7.5)
-    ax[0].legend(fontsize=5.8, loc="upper right")
+    ax[0].plot([], [], ":", color="#555555", lw=0.7, label="round 1 (any class)")
+    ax[0].legend(fontsize=5.6, loc="upper right", title="true class (round 2)", title_fontsize=5.8)
     px = C.painted_px
     w1 = 1 - C.d / LEVELS
     w2u = 1 - np.rint(LEVELS * C.q2_raw.clip(0, 1)) / LEVELS
@@ -67,11 +75,15 @@ def main() -> None:
     out["pixel_weight_by_truth"] = {"columns": ["round1_R4", "round2_uncalibrated", "round2_R4b"], **rows}
     x = np.arange(3)
     for i, k in enumerate(rows):
-        ax[1].bar(x + (i - 1) * 0.26, rows[k], 0.26, color=COL[k])
+        ax[1].bar(x + (i - 1) * 0.26, rows[k], 0.26, color=COL[k], edgecolor="k", lw=0.5, hatch=HATCH[k],
+                  label=LAB[k])
     ax[1].set_xticks(x, ["R4\nround 1", "round 2\nuncalib.", "R4b\ncalib."], fontsize=6.2)
     ax[1].set_ylim(0, 1.05)
     ax[1].set_ylabel("mean training weight\n(1 = normal background)")
     ax[1].set_title("(b) weight on candidate pixels", fontsize=7.5)
+    ax[1].grid(axis="x", visible=False)
+    ax[1].legend(fontsize=5.6, loc="upper center", bbox_to_anchor=(0.6, -0.28), ncol=3,
+                 title="true class of the candidate (panels b and c; hatch = class)", title_fontsize=5.8)
     ign = {}
     gate = C.gate_h.astype(bool)
     for k in ("deleted_random", "deleted_stratum", "not_fiber"):
@@ -79,11 +91,13 @@ def main() -> None:
         ign[k] = [1.0, float(px[m & gate].sum() / px[m].sum()), float(k == "deleted_random")]
     out["ignored_pixel_share_by_truth"] = {"columns": ["R2", "R4h", "R6"], **ign}
     for i, k in enumerate(ign):
-        ax[2].bar(x + (i - 1) * 0.26, ign[k], 0.26, color=COL[k])
+        ax[2].bar(x + (i - 1) * 0.26, ign[k], 0.26, color=COL[k], edgecolor="k", lw=0.5, hatch=HATCH[k],
+                  label=LAB[k])
     ax[2].set_xticks(x, ["R2\nall", "R4h\ntop 161", "R6\noracle"], fontsize=6.2)
     ax[2].set_ylim(0, 1.05)
     ax[2].set_ylabel("share of footprint pixels ignored")
     ax[2].set_title("(c) what each hard-ignore arm removes", fontsize=7.5)
+    ax[2].grid(axis="x", visible=False)
     fig.savefig(FIG / "t24_selection.pdf")
     plt.close(fig)
 
@@ -103,7 +117,8 @@ def main() -> None:
                     label=a if a != "ref" else "complete labels")
     ax.set_xlabel("violation (stratum test fibers found)")
     ax.set_ylabel("normal-fiber recall")
-    ax.legend(fontsize=5.6, ncol=3, loc="lower right", handletextpad=0.2, columnspacing=0.6)
+    ax.legend(fontsize=5.6, ncol=3, loc="lower right", handletextpad=0.2, columnspacing=0.6,
+              title="arm (marker = arm; bars = 95% CI)", title_fontsize=5.8)
     ax.set_ylim(0.93, 1.0)
     fig.savefig(FIG / "t24_frontier_ci.pdf")
     plt.close(fig)
@@ -125,18 +140,18 @@ def main() -> None:
                                  for k, d in cov.groupby("kind")}
     fig, ax = plt.subplots(1, 2, figsize=(7.0, 2.1), gridspec_kw={"wspace": 0.35})
     lab = ["0-0.02", "0.02-0.05", "0.05-0.10", "> 0.10"]
-    for a, c in (("R1", "#555555"), ("R2", "#0072B2"), ("R6", "#009E73"), ("ref", "k")):
+    for a, c, st in (("R1", "#555555", "-o"), ("R2", "#0072B2", "--s"), ("R6", "#009E73", ":^"), ("ref", "k", "-.x")):
         d = floor[floor.arm == a]
-        ax[0].plot(range(len(d)), d["mean"], "-o", color=c, ms=3, lw=1, label=a if a != "ref" else "complete labels")
+        ax[0].plot(range(len(d)), d["mean"], st, color=c, ms=3.5, lw=1, label=a if a != "ref" else "complete labels")
     n = floor[floor.arm == "R1"]["size"].tolist()
     ax[0].set_xticks(range(len(lab)), [f"{x}\n(n={k})" for x, k in zip(lab, n, strict=True)], fontsize=6.5)
     ax[0].set_xlabel("depth inside the stratum (distance past the nearest cut)")
     ax[0].set_ylabel("share of stratum fibers found")
     ax[0].set_ylim(0.3, 1.02)
-    ax[0].legend(fontsize=6)
+    ax[0].legend(fontsize=6, title="arm", title_fontsize=6)
     ax[0].set_title("(a) the protocol is learnable only far from its cuts", fontsize=7.5)
-    for k, c in (("random", "#009E73"), ("stratum", "#D55E00")):
-        ax[1].hist(cov.covered[cov.kind == k], bins=np.linspace(0, 1, 21), histtype="step", lw=1.3, color=c,
+    for k, c, ls in (("random", "#009E73", "-"), ("stratum", "#D55E00", "--")):
+        ax[1].hist(cov.covered[cov.kind == k], bins=np.linspace(0, 1, 21), histtype="step", lw=1.3, color=c, ls=ls,
                    density=True, label=f"{k} deletion (mean {cov.covered[cov.kind == k].mean():.2f})")
     ax[1].set_xlabel("share of a deleted fiber covered by candidate footprints")
     ax[1].set_ylabel("density")

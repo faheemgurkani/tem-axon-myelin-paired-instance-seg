@@ -687,6 +687,12 @@ And does a decoder that is nested by construction remove (b)?
     - "**Selection dominates the error count**" is **model-dependent**: a high-recall model (B1) errs by finding unlabelled fibers, while a conservative one (CP-FT) errs by missing labelled ones. In both, the errors are about *which* fibers are segmented, not how they are separated.
   - **Paper updated:** new §5.3 with a table and figure, abstract, contributions, limitations, conclusion, appendix A rows for H11a and H11b, training and spending tables, and a new appendix on CP-FT details.
   - Next IDs: D-51, T-31, H12.
+- **4 Dec, T-31: paper overhauled to the owner's writing rules** (research-paper-writing skill and its playbook).
+  - **What changed:** the paper moved from the MIDL template to IEEEtran (conference), the skill's standard; the MIDL version is archived inside the git-ignored paper folder. Text rewritten to the rules: plain hyphens only, supervisor's abstract order (253 words), related work as a progression ending in a research-gap subsection, "Proposed Methodology", one mechanism-level "why" per result in the Discussion, itemised Limitations with untested explanations, Conclusion before Future Work, no commits, file names or configuration names in the paper (registration dates replace commit hashes), bold best value per row/column with the rule in each caption, `n/a` in empty cells, visible link boxes, named author block.
+  - **Figures:** every series now also coded by hatch, marker or line style (greyscale-safe), every panel has a legend; changes in `scripts/run/paper_fig_c3.py` and `paper_fig_h11.py` (figure files only; `results/paper/*.json` unchanged).
+  - **References:** 41, all cited; `pages` fields dropped (IEEEtran prints en dashes); two non-essential entries dropped (an arXiv preprint and an IPTA paper); six cited or added for the 2018-2026 progression (Cellpose, Cellpose 2.0, SAM, micro-SAM, confident learning, topological interactions).
+  - **Checks:** fresh build 19 pages, 0 errors, 0 overfull, 0 unresolved refs; every number compared against the previous verified version, new ones (CP-FT minus B1 F1 -0.010 [-0.030, 0.009]; 3,380 = 3,610 - 230) checked against result files.
+  - **Open for the owner:** target venue (MIDL is double-blind, so the named author block conflicts); page limit; link boxes for the venue; three incomplete first names in the bibliography.
 
 
 ## 7. Decision records (full rationale; Phase 0, 15 Nov 2026)
