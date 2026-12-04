@@ -702,6 +702,24 @@ And does a decoder that is nested by construction remove (b)?
   - **References:** 43 (two dataset entries added: TEM1 on DANDI, AxonPath data on Zenodo); 40 carry a DOI verified to resolve (Crossref title match, arXiv DOIs via OpenAlex, DataCite/DANDI for data); three have none (ASTIH at PMLR, Bukas LNCS chapter not yet registered, challenge website). Published versions now cited for AimSeg, Gow, micro-SAM, Metrics Reloaded and pitfalls; first names completed for Deng, Parikh and Spalinska. Links are coloured text, author block without "1st" and with the ORCID once.
   - **Checks:** fresh build 19 pages, 0 errors, 0 overfull, 0 unresolved refs, 0 dashes; abstract 262 words; sentence-length SD 10.1. `.gitignore` now ignores `**/*playbook*.md`.
   - **Open for the owner:** venue (double-blind means anonymising); depositing the frozen rules (OSF/Zenodo) if "pre-registered" is to return; G2 seeds/sweep (about $17.5) still unrun.
+- **4 Dec, T-33: independent reviewer evaluation of the C1 paper** (`docs/reports/C1 paper reviewer evaluation.md`, evidence in `docs/research_notes/C1 paper reviewer evaluation/00_sources.md`; 27 items R1-R27, separate from the 25 Nov G-items).
+  - **Verdict:** an analysis and evaluation-methodology paper with a negative methods result, not a methods paper. Likely borderline reject at MIDL/MICCAI as is; major revision at a long-form journal.
+  - **Most serious (M):**
+    - R1: the title's general claim is contradicted by TEM1, where separation is 12.4% (B1) and 30.6% (reference) of errors.
+    - R2: the headline finding belongs to one unpublished dataset.
+    - R3: "random omission harmless, biased omission learned" is prior art (Vorontsov & Kadoury 2021; Vadineanu et al., MIDL 2022, where random omission of up to 30% is negligible), and neither is cited.
+    - R5/R6: the abstract reports the 79.5% upper bound as a point estimate, and the taxonomy has no expert validation.
+    - R15: 7% random omission is a known-harmless regime, so H10a's oracle failure was foreseeable.
+    - R18: no animal-level grouping on the challenge data (not in the Limitations).
+    - R21: free domain-shift controls for H8 are unused (AxonPath zero-shot thin gap on TEM1 from existing predictions; ASTIH TEM2 model; the challenge's self-reported 2nd-place models).
+    - R26: 19 pages and three threads.
+  - **New facts:**
+    - The participant repo DiegoBravoH/tem-axon-myelin-seg claims 2nd place, with public weights and out-of-fold g-MAE 0.0096 (its own metric code), against B1's 0.0161 (R22).
+    - The challenge site repo has had no results commit since 11 Nov.
+    - The ignore-label citation should be Gotkowski et al. 2024, not Isensee 2021 (R12).
+  - **No paper edits made.** The priority list (report §5) is for the owner and supervisor: Tier 1 is CPU or people only; Tier 3 GPU is about $50 and needs new budget.
+  - **Open for the owner:** venue and structure (one journal paper vs. a split, R26); expert raters (R6); organiser email (protocol, animal IDs, licence); permission for inference with outside models (R21).
+  - Next IDs: D-51, T-34, H12.
 
 
 ## 7. Decision records (full rationale; Phase 0, 15 Nov 2026)
