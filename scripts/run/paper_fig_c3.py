@@ -63,7 +63,7 @@ def main() -> None:
     ax[0].set_ylabel("density")
     ax[0].set_title("(a) round 1 (dotted) vs round 2 (solid)", fontsize=7.5)
     ax[0].plot([], [], ":", color="#555555", lw=0.7, label="round 1 (any class)")
-    ax[0].legend(fontsize=5.6, loc="upper right", title="true class (round 2)", title_fontsize=5.8)
+    ax[0].legend(fontsize=6.2, loc="upper right", title="true class (round 2)", title_fontsize=6.2)
     px = C.painted_px
     w1 = 1 - C.d / LEVELS
     w2u = 1 - np.rint(LEVELS * C.q2_raw.clip(0, 1)) / LEVELS
@@ -82,8 +82,8 @@ def main() -> None:
     ax[1].set_ylabel("mean training weight\n(1 = normal background)")
     ax[1].set_title("(b) weight on candidate pixels", fontsize=7.5)
     ax[1].grid(axis="x", visible=False)
-    ax[1].legend(fontsize=5.6, loc="upper center", bbox_to_anchor=(0.6, -0.28), ncol=3,
-                 title="true class of the candidate (panels b and c; hatch = class)", title_fontsize=5.8)
+    ax[1].legend(fontsize=6.2, loc="upper center", bbox_to_anchor=(0.6, -0.28), ncol=3,
+                 title="true class of the candidate (panels b and c; hatch = class)", title_fontsize=6.2)
     ign = {}
     gate = C.gate_h.astype(bool)
     for k in ("deleted_random", "deleted_stratum", "not_fiber"):
@@ -138,27 +138,31 @@ def main() -> None:
     out["footprint_coverage"] = {k: {"n": int(len(d)), "mean": float(d.covered.mean()),
                                      "share_ge_0.8": float((d.covered >= 0.8).mean())}
                                  for k, d in cov.groupby("kind")}
-    fig, ax = plt.subplots(1, 2, figsize=(7.0, 2.1), gridspec_kw={"wspace": 0.35})
+    fa, a0 = plt.subplots(figsize=(3.4, 2.1))
+    fb, a1 = plt.subplots(figsize=(3.4, 1.9))
+    ax = [a0, a1]
     lab = ["0-0.02", "0.02-0.05", "0.05-0.10", "> 0.10"]
     for a, c, st in (("R1", "#555555", "-o"), ("R2", "#0072B2", "--s"), ("R6", "#009E73", ":^"), ("ref", "k", "-.x")):
         d = floor[floor.arm == a]
         ax[0].plot(range(len(d)), d["mean"], st, color=c, ms=3.5, lw=1, label=a if a != "ref" else "complete labels")
     n = floor[floor.arm == "R1"]["size"].tolist()
-    ax[0].set_xticks(range(len(lab)), [f"{x}\n(n={k})" for x, k in zip(lab, n, strict=True)], fontsize=6.5)
+    ax[0].set_xticks(range(len(lab)), [f"{x}\n(n={k})" for x, k in zip(lab, n, strict=True)], fontsize=6)
     ax[0].set_xlabel("depth inside the stratum (distance past the nearest cut)")
     ax[0].set_ylabel("share of stratum fibers found")
     ax[0].set_ylim(0.3, 1.02)
     ax[0].legend(fontsize=6, title="arm", title_fontsize=6)
-    ax[0].set_title("(a) the protocol is learnable only far from its cuts", fontsize=7.5)
+    ax[0].set_title("the protocol is learnable only far from its cuts", fontsize=7)
     for k, c, ls in (("random", "#009E73", "-"), ("stratum", "#D55E00", "--")):
         ax[1].hist(cov.covered[cov.kind == k], bins=np.linspace(0, 1, 21), histtype="step", lw=1.3, color=c, ls=ls,
                    density=True, label=f"{k} deletion (mean {cov.covered[cov.kind == k].mean():.2f})")
     ax[1].set_xlabel("share of a deleted fiber covered by candidate footprints")
     ax[1].set_ylabel("density")
     ax[1].legend(fontsize=6, loc="upper left")
-    ax[1].set_title("(b) candidates cover the deleted fibers", fontsize=7.5)
-    fig.savefig(FIG / "t24_floor.pdf")
-    plt.close(fig)
+    ax[1].set_title("candidates cover the deleted fibers", fontsize=7)
+    fa.savefig(FIG / "t24_floor_depth.pdf")
+    fb.savefig(FIG / "t24_coverage.pdf")
+    plt.close(fa)
+    plt.close(fb)
     (RES / "c3_extras.json").write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1)[:2500])
 

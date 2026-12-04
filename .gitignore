@@ -53,3 +53,7 @@ logs/
 
 # Paper write-up (never commit)
 docs/paper/
+
+# writing playbooks and similar notes (never commit)
+**/*playbook*.md
+**/*PLAYBOOK*.md

@@ -29,7 +29,9 @@ HAT = ["////", "", "xxxx", "....", ""]  # hatches keep the families apart in gre
 
 
 def main() -> None:
-    fig, (ax, bx) = plt.subplots(1, 2, figsize=(7.0, 2.4), gridspec_kw={"wspace": 0.45, "width_ratios": [1.15, 1]})
+    # one single-column figure per hypothesis part (unrelated panels are split, per the writing rules)
+    fig, ax = plt.subplots(figsize=(3.4, 1.55))
+    fig2, bx = plt.subplots(figsize=(3.4, 2.0))
     for i, (m, lab) in enumerate((("b1", "B1 (nnU-Net)"), ("cellpose_ft", "CP-FT (Cellpose-SAM)"))):
         d = pd.read_csv(REPO / f"results/day4/scores_{m}.csv")
         left = 0
@@ -47,7 +49,7 @@ def main() -> None:
     ax.grid(axis="y", visible=False)
     ax.legend(fontsize=6, ncol=3, loc="upper center", bbox_to_anchor=(0.45, -0.3), title="error family",
               title_fontsize=6)
-    ax.set_title("(a) same labels, different error profile", fontsize=7)
+    ax.set_title("same labels, different error profile (H11a)", fontsize=7)
     h8 = json.loads((REPO / "results/phase2/h8_compare.json").read_text())
     h11 = json.loads((REPO / "results/paper/h11.json").read_text())["H11b"]
     models = [("B1", h8["b1"]["recall_normal"], h8["b1"]["recall_thin"], "#D55E00"),
@@ -60,7 +62,7 @@ def main() -> None:
     bx.set_xticks(range(3), [m[0] for m in models])
     bx.set_ylim(0, 1.1)
     bx.set_ylabel("recall, held-out TEM1 mice")
-    bx.set_title("(b) thin-myelin recall gap", fontsize=7)
+    bx.set_title("thin-myelin recall gap on held-out TEM1 mice (H11b)", fontsize=7)
     bx.grid(axis="x", visible=False)
     from matplotlib.patches import Patch
     bx.legend(handles=[Patch(fc="#BBBBBB", ec="k", lw=0.5, label="normal fibers (light, plain)"),
@@ -68,8 +70,8 @@ def main() -> None:
               loc="upper center", bbox_to_anchor=(0.5, -0.18), fontsize=5.8)
     out = REPO / "docs/paper/figures"
     out.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out / "h11.pdf")
-    fig.savefig(out / "h11.png", dpi=130)
+    fig.savefig(out / "h11_errors.pdf")
+    fig2.savefig(out / "h11_thin.pdf")
 
 
 if __name__ == "__main__":
